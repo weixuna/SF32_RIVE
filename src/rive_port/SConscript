@@ -1,0 +1,118 @@
+from building import *
+import os
+
+cwd = GetCurrentDir()
+rive_root = os.path.abspath(os.path.join(cwd, '..', '..', 'third_party', 'rive-thorvg-main'))
+
+src = []
+inc = []
+
+def add_file(path):
+    if os.path.exists(path):
+        src.append(File(path))
+
+def add_dir(path, extensions):
+    if not os.path.isdir(path):
+        return
+
+    for name in os.listdir(path):
+        full = os.path.join(path, name)
+        if not os.path.isfile(full):
+            continue
+        ext = os.path.splitext(name)[1].lower()
+        if ext in extensions:
+            src.append(File(full))
+
+def add_tree(path, extensions, exclude_parts=None):
+    if exclude_parts is None:
+        exclude_parts = []
+
+    if not os.path.isdir(path):
+        return
+
+    for root, dirs, files in os.walk(path):
+        rel_root = os.path.relpath(root, path).replace('\\', '/')
+        skip_dir = False
+        for part in exclude_parts:
+            if part in rel_root:
+                skip_dir = True
+                break
+        if skip_dir:
+            continue
+
+        for name in files:
+            ext = os.path.splitext(name)[1].lower()
+            if ext not in extensions:
+                continue
+            full = os.path.join(root, name)
+            rel = full.replace('\\', '/')
+            if '/command_queue' in rel or '/command_server' in rel:
+                continue
+            if rel.endswith('/text/font_hb.cpp'):
+                continue
+            src.append(File(full))
+
+if not os.path.exists(os.path.join(rive_root, 'rive-runtime', 'include', 'rive', 'artboard.hpp')) or \
+   not os.path.exists(os.path.join(rive_root, 'thorvg', 'inc', 'thorvg.h')):
+    print('rive-thorvg: rive-runtime/thorvg submodule sources are missing; SF32 Rive component skipped.')
+    group = DefineGroup('RIVE_THORVG', src, depend=['PKG_USING_LITTLEVGL2RTT'])
+    Return('group')
+
+add_file(os.path.join(rive_root, 'src', 'rive_thorvg.cpp'))
+add_file(os.path.join(rive_root, 'src', 'bridge', 'tvg_factory.cpp'))
+add_file(os.path.join(rive_root, 'src', 'bridge', 'tvg_renderer.cpp'))
+add_file(os.path.join(rive_root, 'src', 'bridge', 'tvg_mesh_rasterizer.cpp'))
+add_file(os.path.join(rive_root, 'src', 'text', 'stub_text_engine.cpp'))
+add_file(os.path.join(rive_root, 'src', 'adapters', 'lv_rive.c'))
+add_file(os.path.join(cwd, 'rive_alloc.cpp'))
+add_file(os.path.join(rive_root, 'third_party', 'stb_image_impl.c'))
+add_file(os.path.join(cwd, 'rive_loader_asset.c'))
+
+add_tree(os.path.join(rive_root, 'rive-runtime', 'src'), ['.cpp'], ['audio', 'lua'])
+
+add_dir(os.path.join(rive_root, 'thorvg', 'src', 'common'), ['.cpp'])
+add_dir(os.path.join(rive_root, 'thorvg', 'src', 'renderer'), ['.cpp'])
+add_dir(os.path.join(rive_root, 'thorvg', 'src', 'renderer', 'sw_engine'), ['.cpp'])
+add_dir(os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'raw'), ['.cpp'])
+add_tree(os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'webp'), ['.cpp'])
+add_tree(os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'png'), ['.cpp'])
+add_tree(os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'jpg'), ['.cpp'])
+
+inc = [
+    cwd,
+    os.path.join(rive_root, 'include'),
+    os.path.join(rive_root, 'src'),
+    os.path.join(rive_root, 'rive-runtime', 'include'),
+    os.path.join(rive_root, 'third_party'),
+    os.path.join(rive_root, 'cmake'),
+    os.path.join(rive_root, 'thorvg', 'inc'),
+    os.path.join(rive_root, 'thorvg', 'src', 'common'),
+    os.path.join(rive_root, 'thorvg', 'src', 'renderer'),
+    os.path.join(rive_root, 'thorvg', 'src', 'renderer', 'sw_engine'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'raw'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'webp'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'webp', 'webp'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'webp', 'dec'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'webp', 'dsp'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'webp', 'utils'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'png'),
+    os.path.join(rive_root, 'thorvg', 'src', 'loaders', 'jpg'),
+]
+
+cppdefines = [
+    'RIVE_THORVG',
+    '_RIVE_INTERNAL_',
+    'RIVE_THORVG_RTTHREAD',
+    'RIVE_SF32_AVAILABLE',
+    'TVG_STATIC',
+]
+
+local_ccflags = ' -O2 -ffunction-sections -fdata-sections -w -Wno-error -Wno-error=format -Wno-error=unknown-pragmas -Wno-unknown-pragmas -Wno-unused-parameter -Wno-sign-compare'
+
+group = DefineGroup('RIVE_THORVG',
+                    src,
+                    depend=['PKG_USING_LITTLEVGL2RTT'],
+                    CPPPATH=inc,
+                    CPPDEFINES=cppdefines,
+                    LOCAL_CCFLAGS=local_ccflags)
+Return('group')

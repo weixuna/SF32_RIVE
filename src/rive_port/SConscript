@@ -2,7 +2,7 @@ from building import *
 import os
 
 cwd = GetCurrentDir()
-rive_root = os.path.abspath(os.path.join(cwd, '..', '..', 'third_party', 'rive-thorvg-main'))
+rive_root = os.path.abspath(os.path.join(cwd, '..', '..', 'rive-thorvg'))
 
 src = []
 inc = []

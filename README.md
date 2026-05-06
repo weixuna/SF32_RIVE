@@ -15,9 +15,8 @@
   板级构建配置与生成的编译输出
 - `src/`
   SF32 demo 源码、LVGL 集成代码、Rive 资源加载代码，以及本地适配逻辑
-- `third_party/rive-thorvg-main/`
-  随工程一同提交的第三方 Rive + ThorVG 依赖源码
-
+- `rive-thorvg/`
+  依赖子模块,使用`git clone --recurse-submodules` 下载
 ## 第三方依赖说明
 
 本工程包含一份经过本地修改的第三方仓库副本：
@@ -26,7 +25,7 @@
 
 ## 本地适配内容
 
-当前附带的 `rive-thorvg-main` 主要包含以下 SF32 相关调整：
+当前附带的 `rive-thorvg` 主要包含以下 SF32 相关调整：
 
 - 针对当前工具链环境所做的编译修正
 - 为 Rive / ThorVG 运行时增加 PSRAM 分配支持
@@ -37,6 +36,8 @@
 
 `project/` 目录下可以针对不同板卡进行构建，使用 `scons` 指定目标板即可。
 
+❗注意：当前SDK需2.4.4版本！
+   
 例如：
 
 - `scons --board=sf32lb52_osptek_hcpu`

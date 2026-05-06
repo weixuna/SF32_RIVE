@@ -1,0 +1,15 @@
+*.o
+*.hex
+*.asm
+*.elf
+*.bin
+
+build*/
+*cache*/
+
+__pycache__/
+*.py[cod]
+$__pycache__$
+
+*.dblite
+*.conf

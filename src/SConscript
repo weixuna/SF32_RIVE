@@ -6,7 +6,7 @@ src = []
 inc = []
 cppdefines = []
 cwd = GetCurrentDir() # get current dir path
-rive_root = os.path.abspath(os.path.join(cwd, '..', 'third_party', 'rive-thorvg-main'))
+rive_root = os.path.abspath(os.path.join(cwd, '..','rive-thorvg'))
 rive_available = os.path.exists(os.path.join(rive_root, 'rive-runtime', 'include', 'rive', 'artboard.hpp')) and \
                  os.path.exists(os.path.join(rive_root, 'thorvg', 'inc', 'thorvg.h'))
 
@@ -26,7 +26,7 @@ if rive_available:
     cppdefines += ['RIVE_SF32_AVAILABLE']
     src.extend(SConscript(os.path.join(cwd, 'rive_port/SConscript'), variant_dir="rive_port", duplicate=0))
 else:
-    print('Rive SF32 demo disabled: fill rive-thorvg-main/rive-runtime and rive-thorvg-main/thorvg first.')
+    print('Rive SF32 demo disabled: fill rive-thorvg/rive-runtime and rive-thorvg/thorvg first.')
 
 group = DefineGroup('SF32_RIVE', src, depend = ['PKG_USING_LITTLEVGL2RTT'], CPPPATH = inc, CPPDEFINES = cppdefines)
 Return('group')

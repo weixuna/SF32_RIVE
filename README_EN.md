@@ -15,8 +15,8 @@ This project is intended as a practical embedded reference for:
   Board-specific build configuration and generated build output
 - `src/`
   SF32 demo sources, LVGL integration, Rive asset loader, and local porting code
-- `third_party/rive-thorvg-main/`
-  Bundled third-party Rive + ThorVG dependency source tree
+- `rive-thorvg/`
+  submodule,use `git clone --recurse-submodules <repository>` download 
 
 ## Third-Party Dependency
 
@@ -26,7 +26,7 @@ This project includes a locally modified copy of the following upstream reposito
 
 ## Local Integration Notes
 
-The bundled `rive-thorvg-main` copy contains SF32-oriented changes, including:
+The bundled `rive-thorvg` copy contains SF32-oriented changes, including:
 
 - build fixes needed for this toolchain/environment
 - PSRAM-backed allocation support for Rive/ThorVG runtime memory
@@ -36,6 +36,8 @@ The bundled `rive-thorvg-main` copy contains SF32-oriented changes, including:
 ## Build
 
 Board projects in the `project/` directory can be built by selecting the target board with `scons`.
+
+❗NOTE: Current SDK VERSION 2.4.4!
 
 Example:
 

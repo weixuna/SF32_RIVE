@@ -6,7 +6,7 @@ src = []
 inc = []
 cppdefines = []
 cwd = GetCurrentDir() # get current dir path
-rive_root = os.path.abspath(os.path.join(cwd, '..', '..', 'third_party', 'rive-thorvg-main'))
+rive_root = os.path.abspath(os.path.join(cwd, '..', '..', 'rive-thorvg'))
 rive_available = os.path.exists(os.path.join(rive_root, 'rive-runtime', 'include', 'rive', 'artboard.hpp')) and \
                  os.path.exists(os.path.join(rive_root, 'thorvg', 'inc', 'thorvg.h'))
 
